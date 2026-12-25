@@ -1,0 +1,40 @@
+# Parla!
+
+Mapa mental para chegar à fluência em italiano, inglês, alemão e francês, com foco na fala. São 8 fases (A1 a C2) e 2 de trabalho (software e IA), com 50 missões.
+
+Cada missão tem quatro etapas, inspiradas nas quatro frentes de Paul Nation:
+
+1. **Ouvir** um diálogo sem ler e depois conferir o texto.
+2. **Shadowing**, falando junto com o áudio, com retorno palavra por palavra.
+3. **Lembrar**, dizendo as frases no idioma em estudo a partir do português. Elas entram na revisão espaçada.
+4. **Contar** (técnica 4/3/2), repetindo a mesma história três vezes, com cada vez menos tempo.
+
+A chave **IT | EN | DE | FR** no topo troca o idioma em estudo. Missões, palavras e diálogos são os mesmos em todos, com progresso separado e dias seguidos somados.
+
+Além das etapas:
+
+- **Palavras:** cada fase tem pacotes de palavras frequentes (cerca de 5.150 no total), sempre em frases.
+- **Papéis:** cada missão tem três diálogos, ou cinco no C1, no C2 e no trabalho (190 no total). O app faz uma das vozes e você diz a outra; as falas difíceis vão para a revisão.
+
+O app não usa IA nem chaves de API.
+
+## Rodar
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm test           # testes (Vitest + Testing Library)
+npm run build
+```
+
+Use Chrome ou Safari para o reconhecimento de voz. O progresso fica no `localStorage`.
+
+## Onde mexer
+
+- `src/lib/curriculum.ts`: fases, missões, diálogos e temas
+- `src/lib/curriculumEn.ts`, `curriculumDe.ts` e `curriculumFr.ts`: as missões em cada idioma (o progresso fica em `parla-progress-en`, `-de` e `-fr`)
+- `src/lib/lang.ts`: idiomas e o par de cada frase
+- `src/lib/words/`: palavras e frases por fase; `frequent-forms.ts` deriva de [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (CC BY-SA 4.0)
+- `src/lib/dialogueRows.ts`: diálogos extras
+- `src/lib/`: lógica pura (nota da fala, revisão espaçada, progresso, layout do mapa)
+- `src/components/`: mapa, painéis e etapas

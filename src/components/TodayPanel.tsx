@@ -1,6 +1,7 @@
 import { MISSIONS, missionText, PHASES, phaseOf, WORK_MISSIONS, type Mission } from "@/lib/curriculum";
 import { lastWeek, missionStatus, nextMission, spokenMinutes, streak, type Progress } from "@/lib/progress";
 import { useLang, usePracticeInAll } from "@/lib/store";
+import { useSyncStatus } from "@/lib/sync";
 import { nextPack, WORDS, wordIn, wordsPracticed, type Pack } from "@/lib/vocabulary";
 
 type Props = {
@@ -14,12 +15,18 @@ type Props = {
 };
 
 const WEEKDAYS = ["D", "S", "T", "Q", "Q", "S", "S"];
+const SYNC = {
+  saving: "Salvando o progresso…",
+  saved: "Progresso salvo no banco de dados",
+  offline: "Sem contato com o banco de dados. O progresso está neste navegador e será enviado assim que der.",
+};
 const accent = (color?: string) => ({ "--accent": color }) as React.CSSProperties;
 
 /** O que fazer agora, na ordem do método: revisar, palavras novas, missão. */
 export function TodayPanel({ progress, day, due, next, onReview, onOpen, onOpenPack }: Props) {
   const lang = useLang();
   const practiced = usePracticeInAll();
+  const sync = useSyncStatus();
   const week = lastWeek(practiced, day);
   const days = streak(practiced, day);
   const words = nextPack(progress);
@@ -69,6 +76,7 @@ export function TodayPanel({ progress, day, due, next, onReview, onOpen, onOpenP
         <div><dt>Palavras</dt><dd>{wordsPracticed(progress)} de {WORDS.length}</dd></div>
         <div><dt>Missões</dt><dd>{done} de {MISSIONS.length}</dd></div>
       </dl>
+      {sync && <p className="hint" role="status">{SYNC[sync]}</p>}
     </aside>
   );
 }

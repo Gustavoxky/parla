@@ -81,7 +81,8 @@ export function MethodPanel({ onClose }: { onClose: () => void }) {
           vocabulário bem maior, que vem de ouvir, ler e conversar.
         </p>
         <p>
-          <strong>Privacidade:</strong> progresso e gravações ficam neste navegador. O reconhecimento de voz é do próprio
+          <strong>Privacidade:</strong> o progresso fica no banco de dados do próprio app e numa cópia neste navegador; as
+          gravações não saem daqui. O reconhecimento de voz é do próprio
           navegador e pode enviar o áudio aos servidores dele (no Chrome, os do Google).
         </p>
         <ul className="flex flex-col gap-2">

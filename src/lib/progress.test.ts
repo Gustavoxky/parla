@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MISSIONS } from "./curriculum";
 import {
-  completeStep, emptyProgress, gradeCard, logPractice, logTalk, mergePractice, missionStatus,
+  completeStep, emptyProgress, gradeCard, logPractice, logTalk, mergePractice, mergeProgress, toProgress, missionStatus,
   lastWeek, nextMission, parseProgress, spokenMinutes, streak, STEPS,
 } from "./progress";
 
@@ -90,5 +90,43 @@ describe("dois idiomas", () => {
     expect(both.practice["2026-01-08"]).toBe(90);
     expect(streak(both, today)).toBe(3);
     expect(both.steps).toBe(it_.steps);
+  });
+});
+
+describe("mergeProgress", () => {
+  const card = (box: number, due: string) => ({ ...emptyProgress, cards: { a: { box, due } } });
+
+  it("une o que cada lado tem, sem contar duas vezes a mesma prática", () => {
+    const saved = logTalk(logPractice(completeStep(emptyProgress, "bar", "listen", "2026-01-08"), 60, "2026-01-08"), "bar:1", "2026-01-08");
+    const current = logPractice(completeStep(saved, "bar", "recall", today), 30, today);
+    const other = completeStep(emptyProgress, "citta", "listen", "2026-01-09");
+    expect(mergeProgress(saved, current)).toEqual(current);
+    expect(mergeProgress(current, saved)).toEqual(current);
+    const all = mergeProgress(other, current);
+    expect(all.steps).toEqual({ citta: ["listen"], bar: ["listen", "recall"] });
+    expect(all.practice).toEqual({ "2026-01-08": 60, "2026-01-09": 0, [today]: 30 });
+    expect(all.talks).toEqual({ "bar:1": 1 });
+  });
+  it("mantém as etapas na ordem do método", () => {
+    const a = completeStep(emptyProgress, "bar", "speak", today);
+    const b = completeStep(emptyProgress, "bar", "listen", today);
+    expect(mergeProgress(a, b).steps.bar).toEqual(["listen", "speak"]);
+  });
+  it("fica com a revisão mais recente do cartão, mesmo que tenha sido um erro", () => {
+    const mastered = card(5, "2026-03-01"); // Revisado em 31/12.
+    const missed = card(0, "2026-01-11"); // Revisado em 10/01.
+    expect(mergeProgress(mastered, missed).cards.a.box).toBe(0);
+    expect(mergeProgress(missed, mastered).cards.a.box).toBe(0);
+  });
+  it("no mesmo dia, vale o lado atual", () => {
+    expect(mergeProgress(card(0, "2026-01-11"), card(1, "2026-01-13")).cards.a.box).toBe(1);
+  });
+});
+
+describe("toProgress", () => {
+  it("recusa cartões impossíveis", () => {
+    const withCard = (c: unknown) => toProgress({ ...emptyProgress, cards: { a: c } });
+    expect(withCard({ box: 5, due: today })).not.toBeNull();
+    for (const bad of [{ box: 9, due: today }, { box: 1.5, due: today }, { box: 1, due: "ontem" }]) expect(withCard(bad)).toBeNull();
   });
 });

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { phaseOf, type Mission } from "@/lib/curriculum";
 import { nextMission } from "@/lib/progress";
 import { dueCards } from "@/lib/srs";
 import { findCard, type Pack } from "@/lib/vocabulary";
 import { useLang, useProgress, useToday } from "@/lib/store";
+import { startSync } from "@/lib/sync";
 import { LangSwitch } from "./LangSwitch";
 import { MethodPanel } from "./MethodPanel";
 import { MindMap } from "./MindMap";
@@ -24,6 +25,7 @@ export function App() {
   const progress = useProgress();
   const [view, setView] = useState<View>(null);
   const day = useToday();
+  useEffect(startSync, []);
   const due = dueCards(progress.cards, day).filter(findCard);
   const next = nextMission(progress);
   const close = () => setView(null);

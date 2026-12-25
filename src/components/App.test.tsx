@@ -12,6 +12,7 @@ import { packsOf, wordId } from "@/lib/vocabulary";
 import { App } from "./App";
 
 vi.mock("@/lib/speech");
+vi.mock("@/lib/sync");
 
 const mission = MISSIONS[0];
 const STORAGE_KEY = storageKey("it");

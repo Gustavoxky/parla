@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { today } from "./dates";
 import { LANGS, otherLangs, type Lang } from "./lang";
-import { emptyProgress, mergePractice, parseProgress, type Progress } from "./progress";
+import { emptyProgress, mergePractice, mergeProgress, parseProgress, type Progress } from "./progress";
 
 export const LANG_KEY = "parla-lang";
 const COMPARE_KEY = "parla-compare";
@@ -14,7 +14,7 @@ const cache: Partial<Record<Lang, { raw: string | null; value: Progress }>> = {}
 const readLang = (): Lang => LANGS.find((l) => l === localStorage.getItem(LANG_KEY)) ?? "it";
 
 /** Mesma referência enquanto o conteúdo salvo não muda, como o React exige. */
-function read(lang: Lang): Progress {
+export function readProgress(lang: Lang): Progress {
   const raw = localStorage.getItem(storageKey(lang));
   const saved = cache[lang];
   if (saved && saved.raw === raw) return saved.value;
@@ -37,7 +37,22 @@ const notifyAll = () => listeners.forEach((notify) => notify());
 /** Altera o progresso do idioma em uso. */
 export function updateProgress(change: (p: Progress) => Progress) {
   const lang = readLang();
-  localStorage.setItem(storageKey(lang), JSON.stringify(change(read(lang))));
+  localStorage.setItem(storageKey(lang), JSON.stringify(change(readProgress(lang))));
+  notifyAll();
+  changeListeners.forEach((notify) => notify(lang));
+}
+
+const changeListeners = new Set<(lang: Lang) => void>();
+
+/** Avisa quando a pessoa avança, mas não quando o progresso chega do servidor. */
+export function onProgressChange(listener: (lang: Lang) => void) {
+  changeListeners.add(listener);
+  return () => void changeListeners.delete(listener);
+}
+
+/** Junta ao navegador o progresso vindo do servidor. */
+export function receiveProgress(lang: Lang, saved: Progress) {
+  localStorage.setItem(storageKey(lang), JSON.stringify(mergeProgress(saved, readProgress(lang))));
   notifyAll();
 }
 
@@ -69,7 +84,7 @@ export const useToday = () => useSyncExternalStore(subscribeDay, today, () => "1
 
 export const useLang = () => useSyncExternalStore(subscribe, readLang, () => "it" as Lang);
 
-const useProgressOf = (lang: Lang) => useSyncExternalStore(subscribe, () => read(lang), () => emptyProgress);
+const useProgressOf = (lang: Lang) => useSyncExternalStore(subscribe, () => readProgress(lang), () => emptyProgress);
 export const useProgress = () => useProgressOf(useLang());
 
 /** Os dias praticados em todos os idiomas, somados: estudar um não quebra a sequência do outro. */

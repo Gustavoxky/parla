@@ -27,7 +27,15 @@ npm test           # testes (Vitest + Testing Library)
 npm run build
 ```
 
-Use Chrome ou Safari para o reconhecimento de voz. O progresso fica no `localStorage`.
+Use Chrome ou Safari para o reconhecimento de voz. 
+
+## Banco de dados
+
+O progresso é salvo por uma API do próprio Next (`GET /api/progress` e `PUT /api/progress/[idioma]`) num arquivo SQLite, `data/parla.db`, criado sozinho na primeira vez. Exige Node 24 (`node:sqlite`). Para guardar em outro lugar, defina `PARLA_DB` com o caminho do arquivo.
+
+O navegador mantém uma cópia no `localStorage`: sem servidor o app continua funcionando e envia tudo quando ele volta. Quando as cópias divergem, elas são unidas, e em cada cartão vale a última revisão.
+
+Para fazer backup, copie `data/parla.db`. A API não tem login: antes de publicar o app na internet, é preciso adicionar um.
 
 ## Onde mexer
 
@@ -36,5 +44,7 @@ Use Chrome ou Safari para o reconhecimento de voz. O progresso fica no `localSto
 - `src/lib/lang.ts`: idiomas e o par de cada frase
 - `src/lib/words/`: palavras e frases por fase; `frequent-forms.ts` deriva de [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (CC BY-SA 4.0)
 - `src/lib/dialogueRows.ts`: diálogos extras
+- `src/server/progressDb.ts` e `src/app/api/progress/`: banco e API
+- `src/lib/sync.ts`: sincronização entre navegador e banco
 - `src/lib/`: lógica pura (nota da fala, revisão espaçada, progresso, layout do mapa)
 - `src/components/`: mapa, painéis e etapas

@@ -1,6 +1,6 @@
 import { MISSIONS, type Mission } from "./curriculum";
 import { addDays } from "./dates";
-import { reviewCard, type Card } from "./srs";
+import { INTERVALS, reviewCard, type Card } from "./srs";
 
 export const STEPS = ["listen", "shadow", "recall", "speak"] as const;
 export type Step = (typeof STEPS)[number];
@@ -70,6 +70,23 @@ export function mergePractice(a: Progress, b: Progress): Progress {
   return { ...a, practice };
 }
 
+/** Dia em que o cartão foi respondido pela última vez. */
+const reviewedOn = (card: Card) => addDays(card.due, -INTERVALS[card.box]);
+
+const highest = (a: Record<string, number>, b: Record<string, number>) =>
+  Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, Math.max(a[k] ?? 0, b[k] ?? 0)]));
+
+/** Junta duas cópias do mesmo progresso. Em cada cartão vale a última revisão; no empate, a de `current`. */
+export function mergeProgress(saved: Progress, current: Progress): Progress {
+  const steps = { ...saved.steps };
+  for (const [id, done] of Object.entries(current.steps))
+    steps[id] = STEPS.filter((s) => done.includes(s) || saved.steps[id]?.includes(s));
+  const cards = { ...saved.cards };
+  for (const [id, card] of Object.entries(current.cards))
+    if (!cards[id] || reviewedOn(card) >= reviewedOn(cards[id])) cards[id] = card;
+  return { version: 1, steps, cards, practice: highest(saved.practice, current.practice), talks: highest(saved.talks, current.talks) };
+}
+
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -79,7 +96,7 @@ function isProgress(v: unknown): v is Progress {
     isRecord(v.steps) &&
     Object.values(v.steps).every((s) => Array.isArray(s) && s.every((x) => STEPS.includes(x))) &&
     isRecord(v.cards) &&
-    Object.values(v.cards).every((c) => isRecord(c) && typeof c.box === "number" && typeof c.due === "string") &&
+    Object.values(v.cards).every((c) => isRecord(c) && Number.isInteger(c.box) && INTERVALS[c.box as number] !== undefined && /^\d{4}-\d\d-\d\d$/.test(String(c.due))) &&
     isRecord(v.practice) &&
     Object.values(v.practice).every((n) => typeof n === "number") &&
     isRecord(v.talks) &&
@@ -87,12 +104,16 @@ function isProgress(v: unknown): v is Progress {
   );
 }
 
+/** O valor como progresso, ou null se não for um. */
+export function toProgress(saved: unknown): Progress | null {
+  // Progresso salvo antes dos papéis não tem este campo.
+  const value = isRecord(saved) ? { talks: {}, ...saved } : saved;
+  return isProgress(value) ? value : null;
+}
+
 export function parseProgress(raw: string | null): Progress {
   try {
-    const saved: unknown = JSON.parse(raw ?? "null");
-    // Progresso salvo antes dos papéis não tem este campo.
-    const value = isRecord(saved) ? { talks: {}, ...saved } : saved;
-    return isProgress(value) ? value : emptyProgress;
+    return toProgress(JSON.parse(raw ?? "null")) ?? emptyProgress;
   } catch {
     return emptyProgress;
   }

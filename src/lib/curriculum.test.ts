@@ -57,19 +57,3 @@ describe("currículo", () => {
     expect(roundsFor(MISSIONS[39])).toEqual([240, 180, 120]);
   });
 });
-
-describe("paleta das fases", () => {
-  const luminance = (hex: string) => {
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const contrast = (a: string, b: string) => {
-    const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-    return (light + 0.05) / (dark + 0.05);
-  };
-  it.each(PHASES.map((p) => [p.title, p.color]))("%s é legível no tema escuro", (_, color) => {
-    // Como texto sobre os painéis e como fundo de texto escuro.
-    expect(contrast(color, "#1a343c")).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(color, "#08161a")).toBeGreaterThanOrEqual(7);
-  });
-});

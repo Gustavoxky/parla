@@ -6,6 +6,7 @@ import { addDays, today } from "@/lib/dates";
 import { dialogueCardId, dialoguesOf } from "@/lib/dialogues";
 import type { Lang } from "@/lib/lang";
 import { completeStep, emptyProgress, gradeCard, parseProgress, STEPS } from "@/lib/progress";
+import * as phrasesLib from "@/lib/phrases";
 import * as speech from "@/lib/speech";
 import { LANG_KEY, storageKey } from "@/lib/store";
 import { packsOf, wordId } from "@/lib/vocabulary";
@@ -13,6 +14,7 @@ import { App } from "./App";
 
 vi.mock("@/lib/speech");
 vi.mock("@/lib/sync");
+vi.mock("@/lib/phrases", async (original) => ({ ...(await original<typeof phrasesLib>()), fetchPhrases: vi.fn() }));
 
 const mission = MISSIONS[0];
 const STORAGE_KEY = storageKey("it");
@@ -26,6 +28,7 @@ const shown = (text: string) => text.replace(/\u00a0/g, " ");
 const say = (text: string) => act(() => { listener.onText(text); listener.onEnd(undefined); });
 
 beforeEach(() => {
+  vi.mocked(phrasesLib.fetchPhrases).mockResolvedValue([]);
   vi.mocked(speech.canRecognize).mockReturnValue(true);
   vi.mocked(speech.startListening).mockImplementation((options) => {
     listener = options;
@@ -44,10 +47,17 @@ async function openMission(step?: RegExp) {
 }
 
 describe("mapa", () => {
-  it("mostra todas as missões e abre a escolhida", async () => {
+  it("abre uma fase por vez, com todas as missões dela, e a missão escolhida", async () => {
     const user = userEvent.setup();
     render(<App />);
-    for (const m of MISSIONS) expect(screen.getByRole("button", { name: new RegExp(`^${m.title.replace(/[.?]/g, "\\$&")},`) })).toBeInTheDocument();
+    for (const phase of PHASES) {
+      fireEvent.click(screen.getByRole("button", { name: `Fase ${phase.title}: ${phase.subtitle}` }));
+      for (const m of MISSIONS) {
+        const button = screen.queryByRole("button", { name: new RegExp(`^${m.title.replace(/[.?]/g, "\\$&")},`) });
+        expect(button !== null, `${m.title} em ${phase.title}`).toBe(phase.missions.includes(m));
+      }
+    }
+    fireEvent.click(screen.getByRole("button", { name: /^Fase Cavarsela/ }));
     // user-event não preenche event.view, que o d3-zoom do mapa exige no mousedown.
     fireEvent.click(screen.getByRole("button", { name: /^Al ristorante,/ }));
     expect(screen.getByRole("dialog", { name: "Al ristorante" })).toBeInTheDocument();
@@ -329,7 +339,10 @@ describe("troca de idioma", () => {
     const { unmount } = render(<App />);
     expect(screen.getByRole("button", { name: "Estudar italiano" })).toHaveAttribute("aria-pressed", "true");
     await user.click(screen.getByRole("button", { name: "Estudar inglês" }));
-    for (const m of MISSIONS) expect(screen.getAllByText(m.en.title).length).toBeGreaterThan(0);
+    for (const phase of PHASES) {
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(`: ${phase.subtitle}$`) }));
+      for (const m of phase.missions) expect(screen.getAllByText(m.en.title).length).toBeGreaterThan(0);
+    }
     expect(localStorage.getItem(LANG_KEY)).toBe("en");
     unmount();
     render(<App />);
@@ -357,7 +370,10 @@ describe("troca de idioma", () => {
   it.each([["de", "alemão"], ["fr", "francês"]] as const)("estuda em %s com voz, títulos e progresso próprios", async (lang, name) => {
     const { user } = await openMission(/^shadowing/i);
     await user.click(screen.getByRole("button", { name: `Estudar ${name}` }));
-    for (const m of MISSIONS) expect(screen.getAllByText(shown(missionText(m, lang).title)).length).toBeGreaterThan(0);
+    for (const phase of PHASES) {
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(`: ${phase.subtitle}$`) }));
+      for (const m of phase.missions) expect(screen.getAllByText(shown(missionText(m, lang).title)).length).toBeGreaterThan(0);
+    }
     const panel = within(screen.getByRole("dialog", { name: mission[lang].title }));
     await user.click(panel.getByRole("button", { name: /^shadowing/i }));
     await user.click(panel.getAllByRole("button", { name: "Ouvir" })[1]);
@@ -415,5 +431,25 @@ describe("escolha da voz", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe("frases da pessoa na revisão", () => {
+  it("entram no idioma em estudo e, depois de respondidas, voltam no dia seguinte", async () => {
+    const phrase = { id: 1, pt: "Cadê o gato?", it: "Dov'è il gatto?", en: "Where is the cat?", de: "Wo ist die Katze?", fr: "Où est le chat ?" };
+    vi.mocked(phrasesLib.fetchPhrases).mockResolvedValue([phrase]);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "Revisar 1 frase" }));
+    const panel = within(screen.getByRole("dialog", { name: /revisão/i }));
+    expect(panel.getByText(phrase.pt)).toBeInTheDocument();
+    await user.click(panel.getByRole("button", { name: "Ver resposta" }));
+    expect(panel.getByText(phrase.it)).toBeInTheDocument();
+    await user.click(panel.getByRole("button", { name: "Acertei" }));
+    expect(saved().cards["p:Cadê o gato?"].due).toBe(addDays(today(), 1));
+    expect(screen.getByRole("button", { name: "Revisar 0 frases" })).toBeDisabled();
+    // No outro idioma ela ainda não foi treinada.
+    await user.click(screen.getByRole("button", { name: "Estudar inglês" }));
+    expect(screen.getByRole("button", { name: "Revisar 1 frase" })).toBeEnabled();
   });
 });

@@ -38,7 +38,7 @@ export function MissionPanel({ mission, onClose, onOpen, onOpenWords }: Props) {
   }
 
   return (
-    <Panel title={text.title} lang={lang} subtitle={text.goal} color={phase?.color} onClose={onClose}>
+    <Panel title={text.title} lang={lang} subtitle={text.goal} onClose={onClose}>
       <nav className="steps" aria-label="Etapas da missão">
         {STEPS.map((s) => (
           <button key={s} aria-current={step === s ? "step" : undefined} data-done={done.includes(s)} onClick={() => setStep(s)}>

@@ -16,7 +16,7 @@ export function WordsPanel({ phaseId, initial, onClose }: { phaseId: string; ini
   const next = packs.find((k) => !packDone(progress, k));
 
   return (
-    <Panel title={`Palavras: ${phase ? phaseTitle(phase, lang) : ""}`} subtitle="As mais usadas no dia a dia, sempre em frases" color={phase?.color} onClose={onClose}>
+    <Panel title={`Palavras: ${phase ? phaseTitle(phase, lang) : ""}`} subtitle="As mais usadas no dia a dia, sempre em frases" onClose={onClose}>
       {!open && (
         <section className="step">
           <p>Um pacote por dia, cerca de dez minutos. As frases voltam sozinhas na revisão.</p>

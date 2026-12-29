@@ -1,12 +1,9 @@
 import { useState } from "react";
-import { findCard } from "@/lib/vocabulary";
 import { grade, practice } from "./MissionPanel";
 import { Panel } from "./Panel";
 import { RecallDeck, type DeckCard } from "./RecallDeck";
 
-export function ReviewPanel({ ids, onClose }: { ids: string[]; onClose: () => void }) {
-  // Fixa a lista ao abrir: ela encolheria a cada resposta.
-  const [cards] = useState<DeckCard[]>(() => ids.flatMap((id) => { const c = findCard(id); return c ? [{ ...c, id }] : []; }));
+export function ReviewPanel({ cards, onClose }: { cards: DeckCard[]; onClose: () => void }) {
   const [done, setDone] = useState(false);
   return (
     <Panel title="Revisão de hoje" subtitle="Frases que você está prestes a esquecer" onClose={onClose}>

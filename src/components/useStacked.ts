@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /** Mesmo limite do @media em globals.css. */
-const QUERY = "(max-width: 1023px)";
+const QUERY = "(max-width: 1179px)";
 const query = () => (typeof window.matchMedia === "function" ? window.matchMedia(QUERY) : undefined);
 
 function subscribe(onChange: () => void) {

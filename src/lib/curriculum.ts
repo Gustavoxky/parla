@@ -25,7 +25,6 @@ export type Phase = Record<TranslatedLang, string> & {
   title: string;
   subtitle: string;
   level: string;
-  color: string;
   /** Duração da rodada mais curta; as rodadas seguem a proporção 4/3/2. */
   unit: number;
   /** Vocabulário profissional: um percurso à parte, aberto desde o começo. */
@@ -41,7 +40,7 @@ const l = (it: string, pt: string): ItalianLine => ({ it, pt });
 
 const ITALIAN: ItalianPhase[] = [
   {
-    id: "suoni", title: "Suoni", subtitle: "Primeiros sons e contatos", level: "A1", color: "#ff8b7a", unit: 15,
+    id: "suoni", title: "Suoni", subtitle: "Primeiros sons e contatos", level: "A1", unit: 15,
     missions: [
       {
         id: "presentarsi", title: "Presentarsi", goal: "Se apresentar e perguntar sobre o outro",
@@ -116,7 +115,7 @@ const ITALIAN: ItalianPhase[] = [
     ],
   },
   {
-    id: "sopravvivenza", title: "Cavarsela", subtitle: "Se virar em qualquer cidade", level: "A1–A2", color: "#74b9ff", unit: 20,
+    id: "sopravvivenza", title: "Cavarsela", subtitle: "Se virar em qualquer cidade", level: "A1–A2", unit: 20,
     missions: [
       {
         id: "ristorante", title: "Al ristorante", goal: "Jantar fora do início ao fim",
@@ -191,7 +190,7 @@ const ITALIAN: ItalianPhase[] = [
     ],
   },
   {
-    id: "quotidiano", title: "Ogni giorno", subtitle: "Falar da sua própria vida", level: "A2", color: "#f5bd5c", unit: 30,
+    id: "quotidiano", title: "Ogni giorno", subtitle: "Falar da sua própria vida", level: "A2", unit: 30,
     missions: [
       {
         id: "giornata", title: "La mia giornata", goal: "Contar sua rotina com naturalidade",
@@ -266,7 +265,7 @@ const ITALIAN: ItalianPhase[] = [
     ],
   },
   {
-    id: "raccontare", title: "Raccontare", subtitle: "Contar histórias no passado", level: "A2–B1", color: "#62d49f", unit: 40,
+    id: "raccontare", title: "Raccontare", subtitle: "Contar histórias no passado", level: "A2–B1", unit: 40,
     missions: [
       {
         id: "weekend", title: "Il fine settimana", goal: "Contar o que você fez",
@@ -341,7 +340,7 @@ const ITALIAN: ItalianPhase[] = [
     ],
   },
   {
-    id: "opinioni", title: "Dire la mia", subtitle: "Opinar, discordar, imaginar", level: "B1–B2", color: "#b9a5ff", unit: 50,
+    id: "opinioni", title: "Dire la mia", subtitle: "Opinar, discordar, imaginar", level: "B1–B2", unit: 50,
     missions: [
       {
         id: "opinione", title: "Secondo me", goal: "Dar uma opinião e justificá-la",
@@ -416,7 +415,7 @@ const ITALIAN: ItalianPhase[] = [
     ],
   },
   {
-    id: "spontaneita", title: "A braccio", subtitle: "Improvisar em tempo real", level: "B2+", color: "#ff94c8", unit: 60,
+    id: "spontaneita", title: "A braccio", subtitle: "Improvisar em tempo real", level: "B2+", unit: 60,
     missions: [
       {
         id: "telefono", title: "Al telefono", goal: "Resolver tudo sem ver o rosto do outro",
@@ -491,7 +490,7 @@ const ITALIAN: ItalianPhase[] = [
     ],
   },
   {
-    id: "sfumature", title: "Sfumature", subtitle: "Argumentar com precisão e tato", level: "C1", color: "#cfe26b", unit: 60,
+    id: "sfumature", title: "Sfumature", subtitle: "Argumentar com precisão e tato", level: "C1", unit: 60,
     missions: [
       {
         id: "presentazione", title: "Parlare in pubblico", goal: "Apresentar uma ideia e segurar a plateia",
@@ -566,7 +565,7 @@ const ITALIAN: ItalianPhase[] = [
     ],
   },
   {
-    id: "maestria", title: "Da maestro", subtitle: "Humor, estilo e registro de nativo", level: "C2", color: "#5fdce4", unit: 60,
+    id: "maestria", title: "Da maestro", subtitle: "Humor, estilo e registro de nativo", level: "C2", unit: 60,
     missions: [
       {
         id: "sottintesi", title: "Tra le righe", goal: "Entender e usar o que não é dito",
@@ -641,7 +640,7 @@ const ITALIAN: ItalianPhase[] = [
     ],
   },
   {
-    id: "software", title: "Software", subtitle: "O dia a dia de quem programa", level: "B1–B2", color: "#e6cba9", unit: 45, work: true,
+    id: "software", title: "Software", subtitle: "O dia a dia de quem programa", level: "B1–B2", unit: 45, work: true,
     missions: [
       {
         id: "daily", title: "La daily", goal: "Contar o que fez, o que vai fazer e o que trava",
@@ -716,7 +715,7 @@ const ITALIAN: ItalianPhase[] = [
     ],
   },
   {
-    id: "ia", title: "IA e squadra", subtitle: "IA, prazos, clientes e entrevistas", level: "B2–C1", color: "#c9d6e2", unit: 60, work: true,
+    id: "ia", title: "IA e squadra", subtitle: "IA, prazos, clientes e entrevistas", level: "B2–C1", unit: 60, work: true,
     missions: [
       {
         id: "assistenti", title: "Programmare con l'IA", goal: "Discutir o uso de assistentes de código",

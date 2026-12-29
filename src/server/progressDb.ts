@@ -7,7 +7,7 @@ import { mergeProgress, toProgress, type Progress } from "@/lib/progress";
 const dbPath = () => process.env.PARLA_DB ?? join(/* turbopackIgnore: true */ process.cwd(), "data", "parla.db");
 
 /** Abre a cada uso: com um arquivo local custa quase nada e não deixa conexões presas no modo dev. */
-function withDb<T>(run: (db: DatabaseSync) => T): T {
+export function withDb<T>(run: (db: DatabaseSync) => T): T {
   const path = dbPath();
   mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path, { timeout: 5000 });

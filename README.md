@@ -15,8 +15,9 @@ Além das etapas:
 
 - **Palavras:** cada fase tem pacotes de palavras frequentes (cerca de 5.150 no total), sempre em frases.
 - **Papéis:** cada missão tem três diálogos, ou cinco no C1, no C2 e no trabalho (190 no total). O app faz uma das vozes e você diz a outra; as falas difíceis vão para a revisão.
+- **Minhas frases:** escreva uma frase em português, veja a tradução nos quatro idiomas e ouça cada uma. As frases ficam salvas no banco e entram na revisão diária do idioma em estudo.
 
-O app não usa IA nem chaves de API.
+O app não usa IA na nuvem nem chaves de API. A tradução é a do próprio Chrome (138 ou mais novo, no computador) e roda no aparelho; no primeiro uso ele baixa os idiomas.
 
 ## Rodar
 
@@ -45,6 +46,7 @@ Para fazer backup, copie `data/parla.db`. A API não tem login: antes de publica
 - `src/lib/words/`: palavras e frases por fase; `frequent-forms.ts` deriva de [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (CC BY-SA 4.0)
 - `src/lib/dialogueRows.ts`: diálogos extras
 - `src/server/progressDb.ts` e `src/app/api/progress/`: banco e API
+- `src/lib/translate.ts`, `src/lib/phrases.ts` e `src/server/phrasesDb.ts`: tradução e frases salvas
 - `src/lib/sync.ts`: sincronização entre navegador e banco
 - `src/lib/`: lógica pura (nota da fala, revisão espaçada, progresso, layout do mapa)
 - `src/components/`: mapa, painéis e etapas

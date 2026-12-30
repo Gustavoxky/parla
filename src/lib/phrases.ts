@@ -1,3 +1,4 @@
+import { isStatic } from "./hosting";
 import { LANGS, type Line } from "./lang";
 import type { Progress } from "./progress";
 import { dueCards } from "./srs";
@@ -47,7 +48,32 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return res.json();
 }
 
-export const fetchPhrases = () => request<Phrase[]>(URL);
-export const addPhrase = (phrase: PhraseText) =>
-  request<Phrase>(URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(phrase) });
-export const removePhrase = (id: number) => request<{ removed: boolean }>(`${URL}/${id}`, { method: "DELETE" });
+const STORAGE_KEY = "parla-phrases";
+
+/** Guarda as frases no navegador, na versão sem servidor. */
+const local = {
+  read(): Phrase[] {
+    const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
+    return Array.isArray(saved) ? saved : [];
+  },
+  write: (list: Phrase[]) => localStorage.setItem(STORAGE_KEY, JSON.stringify(list)),
+  add(phrase: PhraseText): Phrase {
+    const list = local.read();
+    const same = list.find((p) => p.pt === phrase.pt);
+    const saved = { ...phrase, id: same?.id ?? Math.max(0, ...list.map((p) => p.id)) + 1 };
+    local.write(same ? list.map((p) => (p === same ? saved : p)) : [saved, ...list]);
+    return saved;
+  },
+};
+
+export const fetchPhrases = async (): Promise<Phrase[]> => (isStatic() ? local.read() : request(URL));
+
+export const addPhrase = async (phrase: PhraseText): Promise<Phrase> =>
+  isStatic()
+    ? local.add(phrase)
+    : request(URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(phrase) });
+
+export async function removePhrase(id: number): Promise<void> {
+  if (isStatic()) local.write(local.read().filter((p) => p.id !== id));
+  else await request(`${URL}/${id}`, { method: "DELETE" });
+}

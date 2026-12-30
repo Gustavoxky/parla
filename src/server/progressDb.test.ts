@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GET } from "@/app/api/progress/route";
-import { PUT } from "@/app/api/progress/[lang]/route";
+import { GET } from "@/app/api/progress/route.server";
+import { PUT } from "@/app/api/progress/[lang]/route.server";
 import { completeStep, emptyProgress } from "@/lib/progress";
 import { loadProgress, saveProgress } from "./progressDb";
 

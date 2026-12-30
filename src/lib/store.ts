@@ -56,6 +56,12 @@ export function receiveProgress(lang: Lang, saved: Progress) {
   notifyAll();
 }
 
+/** Junta um progresso exportado, avisando para que ele também chegue ao banco. */
+export function importProgress(lang: Lang, saved: Progress) {
+  receiveProgress(lang, saved);
+  changeListeners.forEach((notify) => notify(lang));
+}
+
 export function setLang(lang: Lang) {
   localStorage.setItem(LANG_KEY, lang);
   notifyAll();

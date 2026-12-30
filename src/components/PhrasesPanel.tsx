@@ -1,11 +1,13 @@
 import { useEffect, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
+import { isStatic } from "@/lib/hosting";
 import { LANG_INFO, LANGS, type Lang } from "@/lib/lang";
 import { addPhrase, fetchPhrases, MAX_PHRASE, removePhrase, type Phrase, type PhraseText } from "@/lib/phrases";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { canTranslate, downloadPack, missingPacks, translate } from "@/lib/translate";
 import { Panel } from "./Panel";
 
-const SAVE_ERROR = "A tradução está pronta, mas não consegui salvar a frase. Verifique se o servidor do app está rodando e traduza de novo.";
+const CHECK = isStatic() ? "Veja se o navegador permite guardar dados deste site" : "Verifique se o servidor do app está rodando";
+const SAVE_ERROR = `A tradução está pronta, mas não consegui salvar a frase. ${CHECK} e traduza de novo.`;
 
 type Props = { phrases: Phrase[]; setPhrases: Dispatch<SetStateAction<Phrase[]>>; onClose: () => void };
 
@@ -20,7 +22,7 @@ export function PhrasesPanel({ phrases, setPhrases, onClose }: Props) {
   const supported = canTranslate();
 
   useEffect(() => {
-    fetchPhrases().then(setPhrases, () => setError("Não consegui carregar as frases salvas. Verifique se o servidor do app está rodando."));
+    fetchPhrases().then(setPhrases, () => setError(`Não consegui carregar as frases salvas. ${CHECK}.`));
     if (canTranslate()) missingPacks().then(setMissing, () => setError("O tradutor do navegador não respondeu. Recarregue a página."));
     return stopSpeaking;
   }, [setPhrases]);
@@ -57,7 +59,7 @@ export function PhrasesPanel({ phrases, setPhrases, onClose }: Props) {
       await removePhrase(id);
       setPhrases((list) => list.filter((p) => p.id !== id));
     } catch {
-      setError("Não consegui excluir a frase. Verifique se o servidor do app está rodando.");
+      setError(`Não consegui excluir a frase. ${CHECK}.`);
     }
   }
 

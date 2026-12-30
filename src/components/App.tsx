@@ -74,7 +74,7 @@ export function App() {
         {view?.kind === "words" && <WordsPanel key={`${lang}:${view.phaseId}`} phaseId={view.phaseId} initial={view.pack} onClose={close} />}
         {view?.kind === "review" && <ReviewPanel cards={view.cards} onClose={close} />}
         {view?.kind === "phrases" && <PhrasesPanel phrases={phrases} setPhrases={setPhrases} onClose={close} />}
-        {view?.kind === "method" && <MethodPanel onClose={close} />}
+        {view?.kind === "method" && <MethodPanel onImport={setPhrases} onClose={close} />}
       </main>
     </div>
   );

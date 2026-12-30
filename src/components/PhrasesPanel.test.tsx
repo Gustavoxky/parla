@@ -23,7 +23,7 @@ beforeEach(() => {
   });
   vi.mocked(phrases.fetchPhrases).mockResolvedValue([old]);
   vi.mocked(phrases.addPhrase).mockImplementation(async (p) => ({ id: 2, ...p }));
-  vi.mocked(phrases.removePhrase).mockResolvedValue({ removed: true });
+  vi.mocked(phrases.removePhrase).mockResolvedValue();
 });
 afterEach(() => {
   vi.unstubAllGlobals();

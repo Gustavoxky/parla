@@ -1,7 +1,10 @@
 import { PHASES, phaseTitle } from "@/lib/curriculum";
+import { isStatic } from "@/lib/hosting";
 import { LANG_INFO } from "@/lib/lang";
+import type { Phrase } from "@/lib/phrases";
 import { useLang } from "@/lib/store";
 import { WORDS } from "@/lib/vocabulary";
+import { BackupSection } from "./BackupSection";
 import { Panel } from "./Panel";
 
 const STRANDS = [
@@ -19,7 +22,7 @@ const SOURCES = [
   ["Lista de frequência: FrequencyWords, de Hermit Dave (CC BY-SA 4.0)", "https://github.com/hermitdave/FrequencyWords"],
 ];
 
-export function MethodPanel({ onClose }: { onClose: () => void }) {
+export function MethodPanel({ onImport, onClose }: { onImport: (phrases: Phrase[]) => void; onClose: () => void }) {
   const lang = useLang();
   const { name, media } = LANG_INFO[lang];
   return (
@@ -80,8 +83,9 @@ export function MethodPanel({ onClose }: { onClose: () => void }) {
           séries; nos outros idiomas, são as equivalentes, na mesma ordem. O C1 e o C2 somam conectivos, expressões idiomáticas e termos cultos. O C2 pede um
           vocabulário bem maior, que vem de ouvir, ler e conversar.
         </p>
+        <BackupSection onImport={onImport} />
         <p>
-          <strong>Privacidade:</strong> o progresso fica no banco de dados do próprio app e numa cópia neste navegador; as
+          <strong>Privacidade:</strong> {isStatic() ? "o progresso e as suas frases ficam só neste navegador, e limpar os dados do site apaga tudo" : "o progresso fica no banco de dados do próprio app e numa cópia neste navegador"}; as
           gravações não saem daqui. O reconhecimento de voz é do próprio
           navegador e pode enviar o áudio aos servidores dele (no Chrome, os do Google).
         </p>

@@ -3,8 +3,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { GET, POST } from "@/app/api/phrases/route";
-import { DELETE } from "@/app/api/phrases/[id]/route";
+import { GET, POST } from "@/app/api/phrases/route.server";
+import { DELETE } from "@/app/api/phrases/[id]/route.server";
 import { MAX_PHRASE } from "@/lib/phrases";
 
 vi.mock("next/server", () => ({ connection: async () => {} }));

@@ -36,7 +36,13 @@ O progresso é salvo por uma API do próprio Next (`GET /api/progress` e `PUT /a
 
 O navegador mantém uma cópia no `localStorage`: sem servidor o app continua funcionando e envia tudo quando ele volta. Quando as cópias divergem, elas são unidas, e em cada cartão vale a última revisão.
 
-Para fazer backup, copie `data/parla.db`. A API não tem login: antes de publicar o app na internet, é preciso adicionar um.
+Para fazer backup, copie `data/parla.db`. A API não tem login: antes de publicar o app com ela na internet, é preciso adicionar um.
+
+## GitHub Pages
+
+Cada envio para a `main` publica uma versão estática em <https://gustavoxky.github.io/parla/> (`.github/workflows/pages.yml`). Ela não tem API nem banco: progresso e frases ficam no `localStorage` de cada navegador. Para levá-los de um lugar a outro, use Exportar e Importar em "O método".
+
+`npm run build:pages` gera o site em `out/`. As rotas da API terminam em `.server.ts` para ficar de fora dele.
 
 ## Onde mexer
 

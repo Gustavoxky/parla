@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { isStatic } from "./hosting";
 import { LANGS, type Lang } from "./lang";
 import { emptyProgress, toProgress, type Progress } from "./progress";
 import { onProgressChange, readProgress, receiveProgress } from "./store";
@@ -74,6 +75,7 @@ async function sync(pull: boolean) {
 
 /** Sincroniza ao abrir, a cada avanço e quando a pessoa volta à aba. Devolve como parar. */
 export function startSync() {
+  if (isStatic()) return () => {};
   const pull = () => void sync(true);
   const onVisible = () => { if (document.visibilityState === "visible") pull(); };
   const stopListening = onProgressChange((lang) => {
